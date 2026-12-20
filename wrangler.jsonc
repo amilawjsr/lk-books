@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lk-books",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LK_BOOKS_DB",
+      "id": "72fad87c863745e0a9a3853c53cfd011"
+    }
+  ],
+  "vars": {
+    "PLATFORM_COMMISSION_RATE": "0.10",
+    "USD_TO_LKR_RATE": "300",
+    "PAYPAL_MERCHANT_EMAIL": "payouts@lkbooks.lk",
+    "PAYPAL_ENV": "sandbox"
+  }
+}
