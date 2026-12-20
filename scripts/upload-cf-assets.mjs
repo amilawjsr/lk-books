@@ -15,6 +15,19 @@ if (!accountId || !uploadJwt || !bucketsJson) {
   process.exit(1);
 }
 
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".json": "application/json; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".ico": "image/x-icon",
+};
+
 const buckets = JSON.parse(bucketsJson);
 
 function walk(dir, base = "") {
@@ -32,7 +45,9 @@ const byHash = new Map();
 for (const { rel, full } of walk(outDir)) {
   const buf = fs.readFileSync(full);
   const hash = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 32);
-  byHash.set(hash, { rel, base64: buf.toString("base64") });
+  const ext = path.extname(rel).toLowerCase();
+  const contentType = MIME[ext] || "application/octet-stream";
+  byHash.set(hash, { rel, contentType, base64: buf.toString("base64") });
 }
 
 let completionJwt = uploadJwt;
@@ -42,7 +57,7 @@ for (const bucket of buckets) {
   for (const hash of bucket) {
     const file = byHash.get(hash);
     if (!file) throw new Error(`Missing hash ${hash}`);
-    form.append(hash, file.base64);
+    form.append(hash, new File([file.base64], hash, { type: file.contentType }), hash);
   }
   const res = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/assets/upload?base64=true`,
