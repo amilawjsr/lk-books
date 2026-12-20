@@ -9,6 +9,7 @@ export interface UserProfile {
   name: string;
   email: string;
   avatarInitials: string;
+  avatarUrl?: string;
   authProvider: AuthProvider;
   role: UserRole;
   isSeller: boolean;

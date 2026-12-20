@@ -667,6 +667,93 @@ async function handleApi(request, env) {
   const method = request.method.toUpperCase();
   const db = await readDb(env);
 
+  // --- REAL OAUTH 2.0 REDIRECTS & CALLBACKS (GOOGLE, OUTLOOK, APPLE) ---
+  if (path === "/api/auth/oauth/google" && method === "GET") {
+    if (!env.GOOGLE_CLIENT_ID) return Response.redirect(`${url.origin}/?auth_error=google_not_configured`, 302);
+    const seller = url.searchParams.get("seller") === "1" ? "1" : "0";
+    const nextPath = url.searchParams.get("next") || (seller === "1" ? "/sell/" : "/");
+    const nonce = crypto.randomUUID().replace(/-/g, "");
+    const state = btoa(JSON.stringify({ nonce, seller, next: nextPath }));
+    const params = new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      redirect_uri: `${url.origin}/api/auth/oauth/google/callback`,
+      response_type: "code",
+      scope: "openid email profile",
+      prompt: "select_account",
+      state,
+    });
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+        "Set-Cookie": `lk_oauth_state=${nonce}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600; Secure`,
+      },
+    });
+  }
+
+  if (path === "/api/auth/oauth/google/callback" && method === "GET") {
+    const code = url.searchParams.get("code");
+    const stateParam = url.searchParams.get("state");
+    if (!code || !stateParam) return Response.redirect(`${url.origin}/?auth_error=missing_code`, 302);
+    let parsed;
+    try {
+      parsed = JSON.parse(atob(stateParam));
+    } catch {
+      return Response.redirect(`${url.origin}/?auth_error=invalid_state`, 302);
+    }
+    if (parseCookies(request)["lk_oauth_state"] !== parsed.nonce) {
+      return Response.redirect(`${url.origin}/?auth_error=state_mismatch`, 302);
+    }
+    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID || "",
+        client_secret: env.GOOGLE_CLIENT_SECRET || "",
+        redirect_uri: `${url.origin}/api/auth/oauth/google/callback`,
+        grant_type: "authorization_code",
+      }),
+    });
+    if (!tokenRes.ok) return Response.redirect(`${url.origin}/?auth_error=google_token_failed`, 302);
+    const tokens = await tokenRes.json();
+    const profRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${tokens.access_token}` },
+    });
+    if (!profRes.ok) return Response.redirect(`${url.origin}/?auth_error=google_profile_failed`, 302);
+    const prof = await profRes.json();
+    const email = (prof.email || "").trim().toLowerCase();
+    const name = (prof.name || email.split("@")[0] || "Reader").trim();
+    const enableSeller = parsed.seller === "1";
+    let user = db.users.find((u) => u.email.toLowerCase() === email);
+    if (user) {
+      if (prof.picture) user.avatarUrl = prof.picture;
+      if (name) user.name = name;
+      if (enableSeller && !user.isSeller) {
+        user.isSeller = true;
+        if (user.role === "buyer") user.role = "seller";
+        if (!user.sellerProfile) {
+          user.sellerProfile = { storeName: `${name.split(" ")[0]}'s Bookshop`, bio: "Seller on LK Books Sri Lanka.", district: "Colombo", city: "Colombo 03 (Kollupitiya)", phone: "", payoutMethod: "bank_lk", payoutAccount: "", verified: false, rating: 5.0, totalSales: 0 };
+        }
+      }
+    } else {
+      const initials = name.split(/\s+/).map((p) => p[0]).join("").toUpperCase().slice(0, 2) || "LK";
+      user = {
+        id: `usr-${Date.now().toString(36)}`, name, email, avatarInitials: initials, avatarUrl: prof.picture,
+        authProvider: "google", role: enableSeller ? "seller" : "buyer", isSeller: enableSeller,
+        sellerProfile: enableSeller ? { storeName: `${name.split(" ")[0]}'s Bookshop`, bio: "Seller on LK Books Sri Lanka.", district: "Colombo", city: "Colombo 03 (Kollupitiya)", phone: "", payoutMethod: "bank_lk", payoutAccount: "", verified: false, rating: 5.0, totalSales: 0 } : undefined,
+        buyerProfile: { defaultDistrict: "Colombo", defaultCity: "Colombo 03 (Kollupitiya)", defaultAddress: "", phone: "", wishlistIds: [] },
+        createdAt: new Date().toISOString(),
+      };
+      db.users.push(user);
+    }
+    await writeDb(env, db);
+    const headers = new Headers({ Location: `${url.origin}${parsed.next || "/"}` });
+    headers.append("Set-Cookie", await makeSessionCookie(user.id, env));
+    headers.append("Set-Cookie", "lk_oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure");
+    return new Response(null, { status: 302, headers });
+  }
+
   // --- AUTH SESSION ---
   if (path === "/api/auth/session") {
     if (method === "GET") {
@@ -674,9 +761,9 @@ async function handleApi(request, env) {
       return json({
         user,
         providers: {
-          google: { configured: Boolean(env.GOOGLE_CLIENT_ID), label: "Google" },
-          apple: { configured: Boolean(env.APPLE_CLIENT_ID), label: "Apple" },
-          outlook: { configured: Boolean(env.MICROSOFT_CLIENT_ID), label: "Microsoft Outlook" },
+          google: { configured: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), label: "Google" },
+          apple: { configured: Boolean(env.APPLE_CLIENT_ID && env.APPLE_PRIVATE_KEY), label: "Apple" },
+          outlook: { configured: Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET), label: "Microsoft Outlook" },
         },
         demoAccounts: db.users.map((u) => ({
           id: u.id,

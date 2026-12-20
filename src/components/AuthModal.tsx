@@ -34,6 +34,7 @@ export function AuthModal() {
     closeAuthModal,
     authSellIntent,
     demoAccounts,
+    providers,
     refreshSession,
     showToast,
   } = useApp();
@@ -166,31 +167,53 @@ export function AuthModal() {
                 </label>
 
                 <div className="space-y-2 pt-1">
-                  {(["google", "apple", "outlook"] as AuthProvider[]).map((prov) => (
-                    <button
-                      key={prov}
-                      onClick={() => setSelectedProvider(prov)}
-                      className="w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium transition-all hover:opacity-90 active:scale-[0.99] cursor-pointer"
-                      style={{
-                        backgroundColor: prov === "apple" ? "var(--invert-bg)" : "var(--bg-elevated)",
-                        color: prov === "apple" ? "var(--invert-ink)" : "var(--ink)",
-                        borderColor: "var(--border-strong)",
-                      }}
-                    >
-                      <span className="flex items-center gap-3">
-                        <ProviderIcon provider={prov} />
-                        <span>
-                          Continue with{" "}
-                          {prov === "google"
-                            ? "Google"
-                            : prov === "apple"
-                              ? "Apple"
-                              : "Microsoft Outlook"}
+                  {(["google", "apple", "outlook"] as AuthProvider[]).map((prov) => {
+                    const isLive = Boolean(providers?.[prov]?.configured);
+                    return (
+                      <button
+                        key={prov}
+                        onClick={() => {
+                          if (isLive) {
+                            const sellerFlag = enableSeller ? "1" : "0";
+                            const nextPath = enableSeller ? "/sell/" : "/";
+                            window.location.href = `/api/auth/oauth/${prov}?seller=${sellerFlag}&next=${encodeURIComponent(nextPath)}`;
+                            return;
+                          }
+                          setSelectedProvider(prov);
+                        }}
+                        className="w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium transition-all hover:opacity-90 active:scale-[0.99] cursor-pointer"
+                        style={{
+                          backgroundColor: prov === "apple" ? "var(--invert-bg)" : "var(--bg-elevated)",
+                          color: prov === "apple" ? "var(--invert-ink)" : "var(--ink)",
+                          borderColor: "var(--border-strong)",
+                        }}
+                      >
+                        <span className="flex items-center gap-3">
+                          <ProviderIcon provider={prov} />
+                          <span>
+                            Continue with{" "}
+                            {prov === "google"
+                              ? "Google"
+                              : prov === "apple"
+                                ? "Apple"
+                                : "Microsoft Outlook"}
+                          </span>
                         </span>
-                      </span>
-                      <ArrowRight className="w-4 h-4 opacity-60" />
-                    </button>
-                  ))}
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="font-mono-num text-[9px] uppercase px-1.5 py-0.5 rounded border"
+                            style={{
+                              borderColor: prov === "apple" ? "rgba(255,255,255,0.3)" : "var(--border)",
+                              opacity: 0.8,
+                            }}
+                          >
+                            {isLive ? "Live SSO" : "Sandbox"}
+                          </span>
+                          <ArrowRight className="w-4 h-4 opacity-60" />
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Instant Test Profiles for Sandbox Walkthrough */}

@@ -121,15 +121,24 @@ export function Navbar() {
                   backgroundColor: "var(--bg-elevated)",
                 }}
               >
-                <span
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-mono-num font-semibold"
-                  style={{
-                    backgroundColor: "var(--invert-bg)",
-                    color: "var(--invert-ink)",
-                  }}
-                >
-                  {user.avatarInitials}
-                </span>
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className="w-7 h-7 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-mono-num font-semibold"
+                    style={{
+                      backgroundColor: "var(--invert-bg)",
+                      color: "var(--invert-ink)",
+                    }}
+                  >
+                    {user.avatarInitials}
+                  </span>
+                )}
                 <div className="hidden sm:flex flex-col text-left leading-tight">
                   <span className="text-xs font-semibold max-w-[110px] truncate">
                     {user.name.split(" ")[0]}
