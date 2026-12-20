@@ -163,6 +163,9 @@ export function BookDetailModal({
         onClick={handleResetAndClose}
       >
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={book.title}
           initial={{ y: 48, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 48, opacity: 0 }}

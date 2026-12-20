@@ -1189,6 +1189,13 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       return handleApi(request, env);
     }
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    if (url.pathname.endsWith(".svg")) {
+      const headers = new Headers(res.headers);
+      headers.set("Content-Type", "image/svg+xml; charset=utf-8");
+      headers.set("Cache-Control", "public, max-age=86400");
+      return new Response(res.body, { status: res.status, headers });
+    }
+    return res;
   },
 };

@@ -346,7 +346,7 @@ export default function HomePage() {
                   <button
                     key={tab}
                     onClick={() => setConditionTab(tab)}
-                    className="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer"
+                    className="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer"
                     style={{
                       backgroundColor: active ? "var(--invert-bg)" : "transparent",
                       color: active ? "var(--invert-ink)" : "var(--ink-muted)",
