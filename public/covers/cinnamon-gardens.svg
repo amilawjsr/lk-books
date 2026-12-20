@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C2D12"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.34"/>
+      <stop offset="12%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="22%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#bg)"/>
+  <rect x="0" y="0" width="24" height="560" fill="url(#spine)"/>
+  <line x1="24" y1="0" x2="24" y2="560" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+  <rect x="48" y="48" width="140" height="22" rx="11" fill="#FDE68A" opacity="0.22"/>
+  <text x="58" y="63" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="#FDE68A">COLOMBO EDITION</text>
+  <text x="48" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#FFFBEB">CINNAMON</text>
+  <text x="48" y="164" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#FFFBEB">GARDENS</text>
+  <line x1="48" y1="200" x2="112" y2="200" stroke="#FDE68A" stroke-width="3"/>
+  
+        <rect x="65" y="330" width="270" height="175" rx="87" fill="#FDE68A" opacity="0.2"/>
+        <circle cx="200" cy="415" r="76" fill="none" stroke="#FDE68A" stroke-width="5"/>
+        <circle cx="200" cy="415" r="48" fill="#FDE68A" opacity="0.85"/>
+        <circle cx="200" cy="415" r="20" fill="#7C2D12"/>
+      
+  <text x="48" y="528" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="2.2" fill="#FFFBEB" opacity="0.88">SHYAM SELVADURAI</text>
+  <text x="358" y="528" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#FFFBEB" opacity="0.55">LK</text>
+</svg>

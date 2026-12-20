@@ -1,0 +1,16 @@
+{
+  "name": "LK Books — Sri Lanka Book Marketplace",
+  "short_name": "LK Books",
+  "description": "Buy and sell new arrivals and pre-loved books across all 25 districts of Sri Lanka.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    {
+      "src": "/covers/seven-moons.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

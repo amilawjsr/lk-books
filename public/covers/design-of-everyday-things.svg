@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.34"/>
+      <stop offset="12%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="22%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#bg)"/>
+  <rect x="0" y="0" width="24" height="560" fill="url(#spine)"/>
+  <line x1="24" y1="0" x2="24" y2="560" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+  <rect x="48" y="48" width="140" height="22" rx="11" fill="#FBBF24" opacity="0.22"/>
+  <text x="58" y="63" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="#FBBF24">DESIGN CLASSIC</text>
+  <text x="48" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#FFFFFF">THE DESIGN OF</text>
+  <text x="48" y="164" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#FFFFFF">EVERYDAY</text>
+  <text x="48" y="206" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#FFFFFF">THINGS</text>
+  <line x1="48" y1="242" x2="112" y2="242" stroke="#FBBF24" stroke-width="3"/>
+  
+        <path d="M110 510 L110 385 A95 95 0 0 1 300 385 L300 510 Z" fill="#FBBF24"/>
+        <path d="M150 510 L150 405 A55 55 0 0 1 260 405 L260 510 Z" fill="#DC2626"/>
+        <circle cx="205" cy="410" r="22" fill="#FFFFFF"/>
+      
+  <text x="48" y="528" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="2.2" fill="#FFFFFF" opacity="0.88">DON NORMAN</text>
+  <text x="358" y="528" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#FFFFFF" opacity="0.55">LK</text>
+</svg>

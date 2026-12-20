@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.34"/>
+      <stop offset="12%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="22%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#bg)"/>
+  <rect x="0" y="0" width="24" height="560" fill="url(#spine)"/>
+  <line x1="24" y1="0" x2="24" y2="560" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+  <rect x="48" y="48" width="140" height="22" rx="11" fill="#F43F5E" opacity="0.22"/>
+  <text x="58" y="63" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" letter-spacing="1.6" fill="#F43F5E">MEMOIR</text>
+  <text x="48" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#F0F9FF">RUNNING IN</text>
+  <text x="48" y="164" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="1.2" fill="#F0F9FF">THE FAMILY</text>
+  <line x1="48" y1="200" x2="112" y2="200" stroke="#F43F5E" stroke-width="3"/>
+  
+        <path d="M40 370 Q130 320 220 370 T400 370" fill="none" stroke="#F43F5E" stroke-width="14" stroke-linecap="round"/>
+        <path d="M40 420 Q130 370 220 420 T400 420" fill="none" stroke="#FDE047" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+        <path d="M40 470 Q130 420 220 470 T400 470" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+      
+  <text x="48" y="528" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="2.2" fill="#F0F9FF" opacity="0.88">MICHAEL ONDAATJE</text>
+  <text x="358" y="528" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#F0F9FF" opacity="0.55">LK</text>
+</svg>
