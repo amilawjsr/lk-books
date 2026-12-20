@@ -965,6 +965,19 @@ async function handleApi(request, env) {
     }
   }
 
+async function getPayPalAccessToken(env) {
+  const base = env.PAYPAL_ENV === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
+  const auth = btoa(`${env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}:${env.PAYPAL_CLIENT_SECRET}`);
+  const res = await fetch(`${base}/v1/oauth2/token`, {
+    method: "POST",
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials",
+  });
+  if (!res.ok) throw new Error(`PayPal OAuth failed (${res.status})`);
+  const data = await res.json();
+  return { token: data.access_token, base };
+}
+
   // --- PAYPAL CREATE ORDER ---
   if (path === "/api/paypal/create-order" && method === "POST") {
     const user = await getCurrentUser(request, env, db);
@@ -973,6 +986,32 @@ async function handleApi(request, env) {
     const book = db.books.find((b) => b.id === body.bookId && b.status === "active");
     if (!book) return json({ error: "This book is no longer available." }, 404);
     const breakdown = calculateOrderBreakdown(book.priceLkr, book.district, body.buyerDistrict || book.district, db.settings);
+
+    if (env.NEXT_PUBLIC_PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET) {
+      const { token, base } = await getPayPalAccessToken(env);
+      const res = await fetch(`${base}/v2/checkout/orders`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intent: "CAPTURE",
+          purchase_units: [{
+            reference_id: `${book.id}-${user.id}`,
+            description: `LK Books — ${book.title}`,
+            amount: { currency_code: "USD", value: breakdown.totalBuyerPayUsd.toFixed(2) },
+          }],
+        }),
+      });
+      if (!res.ok) return json({ error: `PayPal order failed (${res.status})` }, 502);
+      const pp = await res.json();
+      return json({
+        paypalOrderId: pp.id,
+        mode: env.PAYPAL_ENV === "live" ? "paypal_live" : "paypal_sandbox",
+        approveUrl: pp.links?.find((l) => l.rel === "approve")?.href,
+        merchantEmail: db.settings.paypalMerchantEmail,
+        breakdown,
+      });
+    }
+
     const paypalOrderId = `PP-SBX-${Date.now().toString(36).toUpperCase()}`;
     return json({
       paypalOrderId,
@@ -991,6 +1030,21 @@ async function handleApi(request, env) {
     if (bookIdx === -1) return json({ error: "This book has already been sold." }, 409);
     const book = db.books[bookIdx];
     const breakdown = calculateOrderBreakdown(book.priceLkr, book.district, body.buyerDistrict || book.district, db.settings);
+
+    let captureId = `CAP-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+    let paymentMode = "paypal_sandbox";
+    if (env.NEXT_PUBLIC_PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && !String(body.paypalOrderId).startsWith("PP-SBX-")) {
+      const { token, base } = await getPayPalAccessToken(env);
+      const res = await fetch(`${base}/v2/checkout/orders/${body.paypalOrderId}/capture`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      });
+      if (!res.ok) return json({ error: `PayPal capture failed (${res.status})` }, 502);
+      const pp = await res.json();
+      captureId = pp.purchase_units?.[0]?.payments?.captures?.[0]?.id || captureId;
+      paymentMode = env.PAYPAL_ENV === "live" ? "paypal_live" : "paypal_sandbox";
+    }
+
     const order = {
       id: `ORD-LK-${Math.floor(1000 + Math.random() * 9000)}`,
       bookId: book.id,
@@ -1017,8 +1071,8 @@ async function handleApi(request, env) {
       platformCommissionLkr: breakdown.platformCommissionLkr,
       sellerNetPayoutLkr: breakdown.sellerNetPayoutLkr,
       paypalOrderId: body.paypalOrderId,
-      paypalCaptureId: `CAP-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
-      paymentMode: "paypal_sandbox",
+      paypalCaptureId: captureId,
+      paymentMode,
       paymentStatus: "paid",
       fulfillmentStatus: "processing",
       payoutStatus: "pending_payout",
